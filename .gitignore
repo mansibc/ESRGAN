@@ -1,12 +1,26 @@
-# folder
-.vscode
+# IDE / editor
+.vscode/
+.idea/
 
-# file type
-*.svg
+# Python cache
+__pycache__/
 *.pyc
+*.pyo
+*.pyd
+
+# Model weights and large generated assets
 *.pth
+*.pt
 *.t7
 *.caffemodel
 *.mat
 *.npy
+
+# Output folders
+results/
+temp_LR/
+
+# OS files
+.DS_Store
+Thumbs.db
 

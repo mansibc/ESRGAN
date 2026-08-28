@@ -4,6 +4,8 @@ import cv2
 import numpy as np
 import torch
 import RRDBNet_arch as arch
+import rasterio
+import matplotlib.pyplot as plt
 
 model_path = 'models/RRDB_ESRGAN_x4.pth'  # models/RRDB_ESRGAN_x4.pth OR models/RRDB_PSNR_x4.pth
 device = torch.device('cuda')  # if you want to run on CPU, change 'cuda' -> cpu
@@ -24,8 +26,16 @@ for path in glob.glob(test_img_folder):
     base = osp.splitext(osp.basename(path))[0]
     print(idx, base)
     # read images
-    img = cv2.imread(path, cv2.IMREAD_COLOR)
+    # img = cv2.imread(path, cv2.IMREAD_COLOR)
+    with rasterio.open(path) as imgt:
+        img = imgt.read()
+    print(img.shape)
+    #img = np.array(img).astype('uint8')
+    img[np.isnan(img)]=0
     img = img * 1.0 / 255
+    img = np.dstack([img[0,:,:],img[1,:,:],img[2,:,:]])
+    print(img.shape)
+    # img = torch.from_numpy(np.transpose(img[:, :, [2, 1, 0]], (2, 0, 1))).float()
     img = torch.from_numpy(np.transpose(img[:, :, [2, 1, 0]], (2, 0, 1))).float()
     img_LR = img.unsqueeze(0)
     img_LR = img_LR.to(device)
@@ -34,4 +44,5 @@ for path in glob.glob(test_img_folder):
         output = model(img_LR).data.squeeze().float().cpu().clamp_(0, 1).numpy()
     output = np.transpose(output[[2, 1, 0], :, :], (1, 2, 0))
     output = (output * 255.0).round()
-    cv2.imwrite('results/{:s}_rlt.png'.format(base), output)
+    #cv2.imwrite('results/{:s}_rlt.png'.format(base), output)
+    plt.imsave('results/{:s}_rlt.tiff'.format(base),output)
